@@ -275,6 +275,23 @@ export default function Home() {
             group="personal"
           />
           <ProjectItem
+            name="Frame Lab"
+            description="Web-based multi-frame image generation tool for creating consistent character animations using AI with interactive OpenPose editor"
+            link="https://frame-lab-chi.vercel.app/"
+            github="https://github.com/vucinatim/frame-lab"
+            image="https://raw.githubusercontent.com/vucinatim/frame-lab/main/public/frame-lab-gif.gif"
+            technologies={[
+              'Next.js',
+              'TypeScript',
+              'shadcn/ui',
+              'Zustand',
+              'Konva.js',
+              'Replicate',
+              'ComfyUI',
+            ]}
+            group="personal"
+          />
+          <ProjectItem
             name="Convex Lite"
             description="An open-source, self-hostable full-stack framework inspired by the developer experience of Convex"
             github="https://github.com/vucinatim/convex-lite"
