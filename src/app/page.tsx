@@ -1,6 +1,7 @@
 import { BlogPostCard } from '@/components/common/blog-post';
 import Navbar from '@/components/common/navbar';
 import ProjectItem from '@/components/common/project-item';
+import ProjectListItem from '@/components/common/project-list-item';
 import ResponsiveRadarChart from '@/components/common/radar-chart';
 import ScrollIndicator from '@/components/common/scroll-indicator';
 import RocketScene from '@/components/three/rocket-scene';
@@ -20,9 +21,13 @@ export default function Home() {
           style={{
             height: '100dvh',
           }}>
-          <div className="flex flex-col items-center justify-center gap-4 font-bold">
-            <h1 className="text-center text-5xl md:text-7xl">Hi 👋</h1>
-            <h4 className="text-center text-5xl md:text-7xl">I&apos;m Tim</h4>
+          <div className="flex flex-col items-center justify-center gap-4">
+            <h1 className="text-center text-5xl font-bold md:text-7xl">
+              Hi 👋
+            </h1>
+            <h4 className="text-center text-5xl font-bold md:text-7xl">
+              I&apos;m Tim
+            </h4>
           </div>
           <ScrollIndicator />
         </section>
@@ -33,56 +38,90 @@ export default function Home() {
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black to-transparent" />
       </div>
 
+      {/* Current focus */}
+      <section className="container mx-auto px-6 pt-16">
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-6 flex items-baseline justify-between">
+            <p className="font-mono text-xs uppercase tracking-wider text-sky-500">
+              Current focus ✨
+            </p>
+            <p className="font-mono text-xs uppercase tracking-wider text-gray-600">
+              {new Date().toLocaleDateString('en-US', {
+                month: 'short',
+                year: 'numeric',
+              })}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <FocusCard
+              name="Air Jam"
+              status="Shipping"
+              statusTone="emerald"
+              description="Open-source party game framework where phones are the controllers and any screen is the host."
+              href="https://airjam.io"
+            />
+            <FocusCard
+              name="VizEngine V2"
+              status="Rewriting"
+              statusTone="sky"
+              description="Deterministic rendering and AI-native scene authoring for audio-reactive video."
+              href="https://www.viz-engine.com"
+            />
+            <FocusCard
+              name="Yu-Gi-AI"
+              status="Closed release"
+              statusTone="amber"
+              description="LLM-powered Yu-Gi-Oh deck builder and card vector-search engine."
+              href="https://yu-gi-ai.com"
+            />
+            <FocusCard
+              name="Magnify"
+              status="Private"
+              statusTone="pink"
+              description="A private automation system for content production. Where my AI-native workflow thinking goes."
+            />
+          </div>
+
+          <p className="mt-8 text-center text-sm text-gray-500 md:text-base">
+            I build things where the browser does more than most people expect
+            it to.
+          </p>
+        </div>
+      </section>
+
       {/* Who Am I Section */}
       <section id="who-am-i" className="container mx-auto py-20 text-justify">
         <div>
           <h2 className="mb-4 text-3xl font-bold">Who am I 🤔</h2>
           <p className="text-lg text-gray-400">
-            Im just a guy who likes to create cool new things. I was born on
-            June 29, 1998, which makes me {getMyAge()}. My journey kicked off in
-            a small town at Gimnazija Velenje and later took me to the Faculty
-            of Information and Computer Science (FRI) in Ljubljana. I finished
-            my undergrad there and am currently wrapping up my master’s thesis.
-            Almost there!
-          </p>
-          <p className="mt-4 text-lg text-gray-400">
-            When I’m not coding, you’ll find me exploring new hobbies, making or
-            mixing music, gaming, or just out for a run. I like staying up to
-            date with tech and world events—YouTube is my go-to source for
-            pretty much everything. Oh, and I used to compete in track and
-            field, so running still holds a special place for me.
-          </p>
-          <p className="mt-4 text-lg text-gray-400">
-            My first big step into the dev world was at Result d.o.o., where I
-            worked on web and mobile apps using Flutter. After that, I dabbled
-            in the startup life with a platform called Campin that I co-created
-            with some friends. It was all about helping campers find the perfect
-            spot while giving campsite owners handy tools for managing
-            reservations. It was short-lived but a fun experience.
-          </p>
-          <p className="mt-4 text-lg text-gray-400">
-            Now, I’m a frontend engineer at Zerodays, where I’ve been for over
-            two years. I’ve worked on a bunch of cool projects—web and mobile
-            apps, games, AI tools like AstraAI, dashboards, health-tracking apps
-            and a lot more. It’s been an amazing ride, and I’ve learned so much
-            along the way. Huge shoutout to my team for making this journey
-            unforgettable. If you’re a dev looking for an awesome place to work,
-            check us out at{' '}
+            I&apos;m a software engineer based in Ljubljana, with a master&apos;s
+            in computer science from FRI. By day I build AI products for
+            clients at{' '}
             <Link
               href="https://www.zerodays.dev/"
               className="text-sky-500 hover:underline"
               target="_blank"
               rel="noopener noreferrer">
-              https://www.zerodays.dev/
+              Zerodays
             </Link>
-            . We’re always looking for great people to join us!
+            . The rest of the time I&apos;m imagining, designing, and
+            vibecoding the stuff below.
+          </p>
+          <p className="mt-4 text-lg text-gray-400">
+            What pulls me in is the place where art meets technology —
+            building systems that hand you a unique experience, or a new tool
+            for making something. Lately that keeps looking like multiplayer
+            browser stuff, audio-reactive rendering, AI agents as actual users
+            of the systems I make, and deterministic game engines. Mostly in
+            TypeScript, mostly in the browser, mostly open source.
           </p>
         </div>
       </section>
 
-      {/* Technical Skills Section */}
-      <section id="technical-skills" className="container mx-auto py-20">
-        <h2 className="mb-4 text-3xl font-bold">Technical Skills 💻</h2>
+      {/* Tech Stack Section */}
+      <section id="tech-stack" className="container mx-auto py-20">
+        <h2 className="mb-4 text-3xl font-bold">Tech Stack 💻</h2>
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           <div>
             <div className="mb-8">
@@ -91,14 +130,14 @@ export default function Home() {
               </h3>
               <ul className="space-y-4">
                 <SkillItem
-                  label="React"
-                  description="UI library"
-                  link="https://reactjs.org"
-                />
-                <SkillItem
                   label="TypeScript"
                   description="Typed JavaScript"
                   link="https://www.typescriptlang.org"
+                />
+                <SkillItem
+                  label="React"
+                  description="UI library"
+                  link="https://reactjs.org"
                 />
                 <SkillItem
                   label="Next.js"
@@ -111,39 +150,9 @@ export default function Home() {
                   link="https://tailwindcss.com"
                 />
                 <SkillItem
-                  label="React Native & Expo"
-                  description="Mobile development"
-                  link="https://reactnative.dev"
-                />
-                <SkillItem
-                  label="Convex"
-                  description="Backend as a service"
-                  link="https://www.convex.dev"
-                />
-                <SkillItem
-                  label="Three.js & React Three Fiber"
-                  description="3D graphics"
-                  link="https://threejs.org"
-                />
-                <SkillItem
-                  label="Unity with C#"
-                  description="Game engine"
-                  link="https://unity.com"
-                />
-                <SkillItem
-                  label="Remix"
-                  description="Web framework"
-                  link="https://remix.run"
-                />
-                <SkillItem
-                  label="Flutter"
-                  description="Cross-platform apps"
-                  link="https://flutter.dev"
-                />
-                <SkillItem
-                  label="TanStack Query"
-                  description="Data fetching"
-                  link="https://tanstack.com/query"
+                  label="shadcn/ui"
+                  description="Component library"
+                  link="https://ui.shadcn.com/"
                 />
                 <SkillItem
                   label="Zustand"
@@ -151,19 +160,59 @@ export default function Home() {
                   link="https://zustand-demo.pmnd.rs"
                 />
                 <SkillItem
-                  label="shadcn/ui"
-                  description="Component library"
-                  link="https://ui.shadcn.com/"
+                  label="Zod"
+                  description="Runtime schemas"
+                  link="https://zod.dev"
+                />
+                <SkillItem
+                  label="TanStack Query"
+                  description="Data fetching"
+                  link="https://tanstack.com/query"
+                />
+                <SkillItem
+                  label="Three.js & R3F"
+                  description="3D graphics in React"
+                  link="https://r3f.docs.pmnd.rs"
+                />
+                <SkillItem
+                  label="React Native & Expo"
+                  description="Mobile development"
+                  link="https://reactnative.dev"
+                />
+                <SkillItem
+                  label="Node.js"
+                  description="Server-side JS"
+                  link="https://nodejs.org"
+                />
+                <SkillItem
+                  label="Postgres"
+                  description="Database"
+                  link="https://www.postgresql.org"
+                />
+                <SkillItem
+                  label="Drizzle ORM"
+                  description="Typesafe DB layer"
+                  link="https://orm.drizzle.team"
+                />
+                <SkillItem
+                  label="Inngest"
+                  description="Durable workflows"
+                  link="https://www.inngest.com"
+                />
+                <SkillItem
+                  label="MCP & Agent SDKs"
+                  description="LLMs as first-class users"
+                  link="https://modelcontextprotocol.io"
+                />
+                <SkillItem
+                  label="Unity with C#"
+                  description="Game engine"
+                  link="https://unity.com"
                 />
                 <SkillItem
                   label="Remotion"
                   description="Video creation"
                   link="https://www.remotion.dev"
-                />
-                <SkillItem
-                  label="Supabase"
-                  description="Backend as a service"
-                  link="https://supabase.com"
                 />
                 <SkillItem
                   label="Ableton Live"
@@ -179,14 +228,29 @@ export default function Home() {
               </h3>
               <ul className="space-y-4">
                 <SkillItem
-                  label="Vue"
-                  description="UI framework"
-                  link="https://vuejs.org"
+                  label="Python"
+                  description="Scripts, ML, evals"
+                  link="https://www.python.org"
                 />
                 <SkillItem
-                  label="Angular"
-                  description="Web framework"
-                  link="https://angular.io"
+                  label="Flutter"
+                  description="Cross-platform apps"
+                  link="https://flutter.dev"
+                />
+                <SkillItem
+                  label="Cloudflare"
+                  description="R2, DNS, tunnels"
+                  link="https://www.cloudflare.com"
+                />
+                <SkillItem
+                  label="Railway"
+                  description="App hosting"
+                  link="https://railway.app"
+                />
+                <SkillItem
+                  label="Supabase"
+                  description="Backend as a service"
+                  link="https://supabase.com"
                 />
                 <SkillItem
                   label="tRPC"
@@ -220,42 +284,42 @@ export default function Home() {
             <ResponsiveRadarChart
               data={{
                 Frontend: 10,
-                Backend: 7,
-                Databases: 6,
-                DevOps: 5,
-                GraphicDesign: 9,
-                Architecting: 8,
-                AudioEngineering: 7,
+                Realtime: 9,
+                Architecting: 9,
+                Agents: 8,
+                Backend: 8,
+                Graphics: 8,
+                Audio: 7,
               }}
               variables={[
-                'DevOps',
-                'Architecting',
                 'Frontend',
-                'GraphicDesign',
-                'AudioEngineering',
+                'Realtime',
+                'Architecting',
+                'Agents',
                 'Backend',
-                'Databases',
+                'Graphics',
+                'Audio',
               ]}
             />
             <ResponsiveRadarChart
               color="rgb(236, 72, 153)"
               data={{
-                ProblemSolving: 9,
-                Communication: 8,
-                Leadership: 8,
-                Teamwork: 9,
-                Creativity: 10,
-                Adaptability: 8,
-                TimeManagement: 8,
+                Vibecoding: 10,
+                Taste: 9,
+                Curiosity: 9,
+                Storytelling: 8,
+                Improvising: 8,
+                WorldBuilding: 8,
+                NamingThings: 7,
               }}
               variables={[
-                'ProblemSolving',
-                'Communication',
-                'Leadership',
-                'Teamwork',
-                'Creativity',
-                'Adaptability',
-                'TimeManagement',
+                'Vibecoding',
+                'Taste',
+                'Curiosity',
+                'Storytelling',
+                'Improvising',
+                'WorldBuilding',
+                'NamingThings',
               ]}
             />
           </div>
@@ -263,20 +327,82 @@ export default function Home() {
       </section>
 
       <section id="projects" className="container mx-auto py-20">
-        <h2 className="mb-8 text-3xl font-bold text-white">Projects 🚀</h2>
+        <h2 className="mb-2 text-3xl font-bold text-white">Projects 🚀</h2>
+        <p className="mb-8 text-gray-400">
+          The stuff I keep coming back to. Most of it is open source, most of
+          it is browser-native.
+        </p>
+
+        {/* Featured tier */}
         <div className="flex flex-col gap-8">
           <ProjectItem
-            name="VRM Studio"
-            description="Lightweight, browser-based application for VTubing via holistic webcam tracking"
-            link="https://vrm-studio.vercel.app/"
-            github="https://github.com/vucinatim/vrm-studio"
-            image="https://raw.githubusercontent.com/vucinatim/vrm-studio/refs/heads/main/public/images/screenshot.png"
-            technologies={['React', 'WASM', 'Mediapipe', 'Three.js', 'R3F']}
+            name="Air Jam"
+            description="A React framework for room-based party games where phones are the controllers and any screen is the host. Currently my main thing."
+            link="https://www.air-jam.app/"
+            github="https://github.com/vucinatim/air-jam"
+            image="/images/projects/air-jam.png"
+            video="/videos/projects/air-jam.mp4"
+            technologies={[
+              'React',
+              'TypeScript',
+              'MCP',
+              'WebSockets',
+              'Playwright',
+            ]}
+            group="personal"
+          />
+          <ProjectItem
+            name="VizEngine"
+            description="Audio-reactive animation editor for the web. Think a lighter TouchDesigner that lives in the browser and exports video. Started as my master's thesis, now being rewritten for deterministic rendering and AI-native scene authoring."
+            link="https://www.viz-engine.com/"
+            github="https://github.com/vucinatim/viz-engine"
+            image="/images/projects/viz-engine.png"
+            video="/videos/projects/viz-engine.mp4"
+            technologies={[
+              'React',
+              'Next.js',
+              'Zustand',
+              'Three.js',
+              'Web Audio API',
+            ]}
+            group="personal"
+          />
+          <ProjectItem
+            name="NoveLLM"
+            description="A visual novel engine where story is authored but conversation is improvised — the composer writes the chord changes, the musicians improvise within them. Custom .vns scripting language, relationship/trust system, AI-generated character sprites and backgrounds. Currently a slice-of-life set in a fictionalized version of Zerodays. Private repo."
+            image="/images/projects/novellm.webp"
+            video="/videos/projects/novellm.mp4"
+            technologies={[
+              'React',
+              'TypeScript',
+              '.vns DSL',
+              'Zustand',
+              'Zod',
+              'Hono',
+              'Tauri',
+              'Anthropic',
+              'Gemini',
+            ]}
+            group="personal"
+          />
+          <ProjectItem
+            name="Yu-Gi-AI"
+            description="An LLM-powered Yu-Gi-Oh deck builder and card vector-search engine. Currently in closed release."
+            link="https://yu-gi-ai.com"
+            image="/images/projects/yu-gi-ai.png"
+            video="/videos/projects/yu-gi-ai.mp4"
+            technologies={[
+              'Next.js',
+              'TailwindCSS',
+              'OpenAI',
+              'Gemini',
+              'Vercel AI SDK',
+            ]}
             group="personal"
           />
           <ProjectItem
             name="Frame Lab"
-            description="Web-based multi-frame image generation tool for creating consistent character animations using AI with interactive OpenPose editor"
+            description="Multi-frame image generation tool for consistent character animations, with an interactive OpenPose editor on top of ComfyUI."
             link="https://frame-lab-chi.vercel.app/"
             github="https://github.com/vucinatim/frame-lab"
             image="https://raw.githubusercontent.com/vucinatim/frame-lab/main/public/frame-lab-gif.gif"
@@ -293,119 +419,150 @@ export default function Home() {
           />
           <ProjectItem
             name="Convex Lite"
-            description="An open-source, self-hostable full-stack framework inspired by the developer experience of Convex"
+            description="A self-hostable, open-source full-stack framework inspired by Convex. End-to-end typesafe, explicit invalidation, runs on your own Postgres."
             github="https://github.com/vucinatim/convex-lite"
             image="https://raw.githubusercontent.com/vucinatim/convex-lite/refs/heads/main/public/architecture.excalidraw.svg"
             technologies={['TypeScript', 'Express', 'Drizzle', 'SQLite']}
             group="personal"
           />
           <ProjectItem
-            name="Yu-Gi-AI"
-            description="An LLM powered Yu-Gi-Oh deck builder and card vector-search engine"
-            link="https://yu-gi-ai.vercel.app/"
-            image="/images/projects/yu-gi-ai.png"
-            technologies={[
-              'Convex',
-              'Next.js',
-              'TailwindCSS',
-              'Vercel',
-              'OpenAI',
-              'Gemini',
-              'Vercel AI SDK',
-            ]}
+            name="VRM Studio"
+            description="Lightweight browser VTubing app powered by holistic webcam tracking. No install, no native app."
+            link="https://vrm-studio.vercel.app/"
+            github="https://github.com/vucinatim/vrm-studio"
+            image="https://raw.githubusercontent.com/vucinatim/vrm-studio/refs/heads/main/public/images/screenshot.png"
+            technologies={['React', 'WASM', 'Mediapipe', 'Three.js', 'R3F']}
             group="personal"
           />
-          <ProjectItem
-            name="VizEngine"
-            description="Audio Visualization Engine for the Web. (Master's Thesis WIP)"
-            link="https://viz-engine.vercel.app/"
-            github="https://github.com/vucinatim/viz-engine"
-            image="/images/projects/viz-engine.png"
-            technologies={[
-              'React',
-              'Next.js',
-              'Zustand',
-              'Three.js',
-              'Web Audio API',
-            ]}
-            group="personal"
+        </div>
+
+        {/* More stuff (text list with hover previews) */}
+        <h3 className="mb-2 mt-16 text-xl font-semibold text-zinc-300">
+          More stuff
+        </h3>
+        <p className="mb-6 text-sm text-gray-500">
+          Smaller experiments, games, prototypes. Hover a name to preview.
+        </p>
+        <ul className="flex flex-col gap-1">
+          <ProjectListItem
+            emoji="🛠️"
+            name="agentic-devtools"
+            description="MCP-first devtools for AI agents"
+            github="https://github.com/vucinatim/agentic-devtools"
+            image="/images/projects/agentic-devtools.svg"
+            fit="contain"
           />
-          <ProjectItem
+          <ProjectListItem
+            emoji="📱"
+            name="mobile-harness"
+            description="Android-first mobile debugging harness with CLI and MCP surfaces for hybrid app WebViews"
+            github="https://github.com/vucinatim/mobile-harness"
+            image="/images/projects/mobile-harness.png"
+            fit="contain"
+          />
+          <ProjectListItem
+            emoji="🍉"
+            name="WatermelonDB Studio"
+            description="developer tool for browsing and managing WatermelonDB databases on-device, no native client needed"
+            github="https://github.com/vucinatim/watermelondb-studio"
+            link="https://www.npmjs.com/package/watermelondb-studio"
+            image="https://raw.githubusercontent.com/vucinatim/watermelondb-studio/main/assets/screenshot.png"
+          />
+          <ProjectListItem
+            emoji="🤖"
+            name="GitHub Reporter"
+            description="self-hostable LLM reporting service for commits, PRs, and team shipping summaries"
+            github="https://github.com/vucinatim/github-reporter"
+            image="/images/projects/github-reporter.svg"
+            fit="contain"
+          />
+          <ProjectListItem
+            emoji="🔄"
+            name="Zustand Sync"
+            description="minimal server-authoritative multiplayer state sync prototype"
+            github="https://github.com/vucinatim/zustand-sync"
+            image="/images/projects/zustand-sync.svg"
+            fit="contain"
+          />
+          <ProjectListItem
+            emoji="🧩"
+            name="react-modal-navigator"
+            description="modal routing and multi-step dialog flows for React"
+            github="https://github.com/vucinatim/react-modal-navigator"
+            link="https://www.npmjs.com/package/react-modal-navigator"
+            image="/images/projects/react-modal-navigator.gif"
+          />
+          <ProjectListItem
+            emoji="🎨"
+            name="react-gen-ui"
+            description="generative UI library experiments for React"
+            github="https://github.com/vucinatim/react-gen-ui"
+            image="https://raw.githubusercontent.com/vucinatim/react-gen-ui/master/assets/example.gif"
+            fit="contain"
+          />
+          <ProjectListItem
+            emoji="🧠"
+            name="Story Writer"
+            description="AI-assisted long-form writing editor"
+            github="https://github.com/vucinatim/story-writer"
+          />
+          <ProjectListItem
+            emoji="🪸"
+            name="Reaction-Diffusion Corals"
+            description="Python sketch generating coral-like patterns via reaction-diffusion simulation, rendered in Blender"
+            github="https://github.com/vucinatim/reaction-diffusion-corals"
+            image="https://raw.githubusercontent.com/vucinatim/reaction-diffusion-corals/main/images/blender_psychadelic_growth_2.png"
+          />
+          <ProjectListItem
+            emoji="🔊"
+            name="Text → Image → Sound"
+            description="multi-modal research project from FRI exploring cross-domain generation"
+            github="https://github.com/vucinatim/text-to-image-to-sound"
+            image="/images/projects/text-to-image-to-sound.svg"
+            fit="contain"
+          />
+          <ProjectListItem
+            emoji="🎮"
             name="Arena of Tanks"
-            description="A local multiplayer tank game built with Unity and C#."
+            description="local multiplayer Unity tank battler on AirConsole"
+            github="https://github.com/vucinatim/arena-of-tanks"
             image="/images/projects/arena-of-tanks.png"
-            technologies={['Unity', 'C#', 'AirConsole']}
-            group="personal"
           />
-          {/* <ProjectItem
-            name="AI Video Editor"
-            description="A tool to automatically produce videos using AI."
-            github="https://github.com/vucinatim/content-creator"
-            image="/images/projects/content-creator.png"
-            technologies={['React', 'Next.js', 'Remotion', 'Supabase']}
-            group="personal"
-          /> */}
-          <ProjectItem
-            name="Breakout (browser game)"
-            description="A breakout game built with R3F and React."
+          <ProjectListItem
+            emoji="💥"
+            name="Breakout"
+            description="browser breakout game built with R3F"
             github="https://github.com/vucinatim/three-playground"
             image="/images/projects/breakout.png"
-            technologies={['React', 'R3F', 'Zustand']}
-            group="personal"
           />
-          <ProjectItem
-            name="Youtube playlist downloader"
-            description="A tool to batch download all/selected the videos from a Youtube playlist."
+          <ProjectListItem
+            emoji="🎬"
+            name="YouTube Playlist Downloader"
+            description="batch-download selected videos from a YouTube playlist as MP3"
+            link="https://youtube-playlist-to-mp3.vercel.app"
             github="https://github.com/vucinatim/youtube-playlist-to-mp3"
             image="/images/projects/yt-to-mp3.png"
-            technologies={['React', 'Next.js', 'ytdl-core', 'ffmpeg']}
-            group="personal"
           />
-          <ProjectItem
+          <ProjectListItem
+            emoji="🏕️"
             name="Campin"
-            description="A platform to help campers find the perfect spot while providing tools for campsite owners to manage reservations."
+            description="short-lived camping reservations startup I co-created with friends"
             link="https://campin-frontend-lj93.vercel.app/"
             github="https://github.com/tjazsilovsek/campin-frontend"
             image="/images/projects/campin.png"
-            technologies={['React', 'Next.js', 'Supabase', 'Stripe']}
-            group="personal"
           />
-          <ProjectItem
-            name="AstraAI"
-            description="Astra AI is an intelligent tutor, harnessing the power of GPT-4o, to allow users to pose any math-related question."
-            contribution="One of 3 active frontend developers on the team."
-            link="https://ai.astra.si/"
-            image="/images/projects/astraai.png"
-            technologies={[
-              'Next.js',
-              'OpenAI API',
-              'Supabase',
-              'TailwindCSS',
-              'Vercel',
-            ]}
-            group="zerodays"
-          />
-          <ProjectItem
-            name="Gl Charge"
-            description="A web app for managing electric vehicle charging sessions."
-            contribution="One of 3 frontend developers on the team. Implemented customizable grid layout for the dashboard."
-            link="https://www.zerodays.dev/en/projects/gl-charge"
-            image="/images/projects/glcharge.webp"
-            technologies={['Next.js', 'Supabase', 'TailwindCSS']}
-            group="zerodays"
-          />
-          <ProjectItem
-            name="Curious App"
-            description="A mobile app for experience sampling developed for Faculty of Education at Ljubljana."
-            contribution="Project setup, design, and development."
-            link="https://play.google.com/store/apps/details?id=dev.zerodays.esm&hl=en-us"
-            image="/images/projects/curious.webp"
-            technologies={['React Native', 'Expo', 'TailwindCSS']}
-            group="zerodays"
-          />
-        </div>
-        <div className="flex items-center justify-center py-16 text-center text-lg">
-          more coming soon... (im too lazy to add them all atm)
+        </ul>
+
+        <div className="flex items-center justify-center py-16 text-center text-lg text-gray-500">
+          there&apos;s more on
+          <Link
+            href="https://github.com/vucinatim"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mx-1 text-sky-500 hover:underline">
+            github
+          </Link>
+          — i&apos;ll add the rest when i feel like it
         </div>
       </section>
 
@@ -444,6 +601,51 @@ export default function Home() {
   );
 }
 
+interface FocusCardProps {
+  name: string;
+  status: string;
+  statusTone: 'emerald' | 'sky' | 'amber' | 'pink' | 'violet';
+  description: string;
+  href?: string;
+}
+
+const focusToneClass: Record<FocusCardProps['statusTone'], string> = {
+  emerald: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+  sky: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
+  amber: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
+  pink: 'border-pink-500/40 bg-pink-500/10 text-pink-300',
+  violet: 'border-violet-500/40 bg-violet-500/10 text-violet-300',
+};
+
+const FocusCard = ({
+  name,
+  status,
+  statusTone,
+  description,
+  href,
+}: FocusCardProps) => {
+  const content = (
+    <div className="group h-full rounded-xl border border-gray-800 bg-white/[0.02] p-5 transition-colors hover:border-gray-700 hover:bg-white/[0.04]">
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <h3 className="text-base font-semibold text-zinc-100">{name}</h3>
+        <span
+          className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${focusToneClass[statusTone]}`}>
+          {status}
+        </span>
+      </div>
+      <p className="text-sm leading-relaxed text-gray-400">{description}</p>
+    </div>
+  );
+
+  if (!href) return content;
+
+  return (
+    <Link href={href} target="_blank" rel="noopener noreferrer">
+      {content}
+    </Link>
+  );
+};
+
 interface SkillItemProps {
   label: string;
   description: string;
@@ -464,21 +666,3 @@ const SkillItem = ({ label, description, link }: SkillItemProps) => (
   </li>
 );
 
-const getMyAge = () => {
-  const today = new Date();
-  const birthDate = new Date('1998-06-29');
-
-  let age = today.getFullYear() - birthDate.getFullYear();
-
-  // Adjust if the current date is before the birthday this year
-  const hasNotHadBirthdayThisYear =
-    today.getMonth() < birthDate.getMonth() ||
-    (today.getMonth() === birthDate.getMonth() &&
-      today.getDate() < birthDate.getDate());
-
-  if (hasNotHadBirthdayThisYear) {
-    age--;
-  }
-
-  return age;
-};

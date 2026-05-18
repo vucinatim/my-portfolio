@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <!-- spokes -->
+  <line x1="160" y1="90" x2="60" y2="44" stroke="#52525b" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="160" y1="90" x2="260" y2="44" stroke="#52525b" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="160" y1="90" x2="60" y2="136" stroke="#52525b" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="160" y1="90" x2="260" y2="136" stroke="#52525b" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- clients -->
+  <rect x="30" y="30" width="50" height="32" rx="4" fill="#0a0a0a" stroke="#0ea5e9"/>
+  <circle cx="55" cy="46" r="3" fill="#0ea5e9"/>
+  <line x1="46" y1="56" x2="64" y2="56" stroke="#0ea5e9" stroke-width="1"/>
+
+  <rect x="240" y="30" width="50" height="32" rx="4" fill="#0a0a0a" stroke="#0ea5e9"/>
+  <circle cx="265" cy="46" r="3" fill="#0ea5e9"/>
+  <line x1="256" y1="56" x2="274" y2="56" stroke="#0ea5e9" stroke-width="1"/>
+
+  <rect x="30" y="118" width="50" height="32" rx="4" fill="#0a0a0a" stroke="#0ea5e9"/>
+  <circle cx="55" cy="134" r="3" fill="#0ea5e9"/>
+  <line x1="46" y1="144" x2="64" y2="144" stroke="#0ea5e9" stroke-width="1"/>
+
+  <rect x="240" y="118" width="50" height="32" rx="4" fill="#0a0a0a" stroke="#0ea5e9"/>
+  <circle cx="265" cy="134" r="3" fill="#0ea5e9"/>
+  <line x1="256" y1="144" x2="274" y2="144" stroke="#0ea5e9" stroke-width="1"/>
+
+  <!-- server (authority) -->
+  <rect x="128" y="68" width="64" height="44" rx="6" fill="#0a0a0a" stroke="#ec4899" stroke-width="1.5"/>
+  <text x="160" y="85" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="10" fill="#ec4899">server</text>
+  <text x="160" y="102" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="8" fill="#71717a">state</text>
+
+  <!-- caption -->
+  <text x="160" y="170" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#52525b">sync ↔ authority</text>
+</svg>

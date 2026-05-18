@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" fill="none">
+  <!-- spokes -->
+  <line x1="160" y1="90" x2="60" y2="40" stroke="#52525b" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="160" y1="90" x2="260" y2="40" stroke="#52525b" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="160" y1="90" x2="60" y2="140" stroke="#52525b" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="160" y1="90" x2="260" y2="140" stroke="#52525b" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- tool nodes -->
+  <rect x="40" y="28" width="44" height="22" rx="4" fill="#0a0a0a" stroke="#71717a"/>
+  <text x="62" y="43" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#a1a1aa">git</text>
+
+  <rect x="236" y="28" width="44" height="22" rx="4" fill="#0a0a0a" stroke="#71717a"/>
+  <text x="258" y="43" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#a1a1aa">shell</text>
+
+  <rect x="40" y="128" width="44" height="22" rx="4" fill="#0a0a0a" stroke="#71717a"/>
+  <text x="62" y="143" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#a1a1aa">fs</text>
+
+  <rect x="236" y="128" width="44" height="22" rx="4" fill="#0a0a0a" stroke="#71717a"/>
+  <text x="258" y="143" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#a1a1aa">api</text>
+
+  <!-- agent hub -->
+  <circle cx="160" cy="90" r="26" fill="#0ea5e9" fill-opacity="0.12"/>
+  <circle cx="160" cy="90" r="18" fill="#0a0a0a" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="160" y="94" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#0ea5e9" letter-spacing="0.8">AGENT</text>
+
+  <!-- caption -->
+  <text x="160" y="170" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="#52525b">mcp://*</text>
+</svg>

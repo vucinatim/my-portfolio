@@ -14,8 +14,9 @@ const robotoMono = Roboto_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Tim's Portfolio",
-  description: "Check out what I've been up to",
+  title: 'Tim Vučina',
+  description:
+    'I build things where the browser does more than most people expect it to.',
 };
 
 export default function RootLayout({

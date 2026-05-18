@@ -28,7 +28,7 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden space-x-6 font-semibold md:flex">
             <LinkButton href="#who-am-i">Who am I?</LinkButton>
-            <LinkButton href="#technical-skills">Technical Skills</LinkButton>
+            <LinkButton href="#tech-stack">Tech Stack</LinkButton>
             <LinkButton href="#projects">Projects</LinkButton>
             <LinkButton href="#blog">Blog</LinkButton>
           </div>
@@ -74,9 +74,7 @@ const Navbar = () => {
 
                 <nav className="mt-16 flex flex-col space-y-6 font-semibold">
                   <LinkButton href="#who-am-i">Who am I?</LinkButton>
-                  <LinkButton href="#technical-skills">
-                    Technical Skills
-                  </LinkButton>
+                  <LinkButton href="#tech-stack">Tech Stack</LinkButton>
                   <LinkButton href="#projects">Projects</LinkButton>
                   <LinkButton href="#blog">Blog</LinkButton>
 
