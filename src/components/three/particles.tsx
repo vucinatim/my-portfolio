@@ -11,45 +11,48 @@ import {
   Vector3,
 } from 'three';
 
+// Shared material across all Particles instances. Per-system config (color,
+// size) gets set via uniforms each frame in useFrame.
 const ParticleShaderMaterial = new ShaderMaterial({
   uniforms: {
     color: { value: new Color('cyan') },
     pointSize: { value: 1.0 },
     dpr: { value: 1.0 },
-    zoomFactor: { value: 1.0 }, // Added zoomFactor
+    zoomFactor: { value: 1.0 },
   },
   vertexShader: `
     uniform float pointSize;
     uniform float dpr;
-    uniform float zoomFactor; // New zoom uniform
+    uniform float zoomFactor;
     attribute float age;
     attribute float particleSize;
-    varying vec2 vUv;
     varying float vAge;
 
     void main() {
-      vUv = uv;
       vAge = age;
-      gl_PointSize = particleSize * pointSize * dpr * zoomFactor; // Adjust size by zoomFactor
+      gl_PointSize = particleSize * pointSize * dpr * zoomFactor;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }
   `,
   fragmentShader: `
     uniform vec3 color;
-    varying vec2 vUv;
     varying float vAge;
 
     void main() {
-      float r = 0.0, delta = 0.0, alpha = 1.0;
+      // Particles with negative age are waiting to be (re)spawned — hide them.
+      if (vAge < 0.0) discard;
+
+      // Soft round point sprite
       vec2 cxy = 2.0 * gl_PointCoord - 1.0;
-      r = dot(cxy, cxy);
-      if (r > 1.0) {
-        discard;
-      }
-      alpha *= 1.0 - vAge; // Fade out based on age
+      float r = dot(cxy, cxy);
+      if (r > 1.0) discard;
+
+      // Fade out over lifetime
+      float alpha = 1.0 - vAge;
       gl_FragColor = vec4(color, alpha);
     }
   `,
+  transparent: true,
 });
 
 export interface ParticleConfig {
@@ -60,7 +63,7 @@ export interface ParticleConfig {
   sizeVariance: number;
   opacity: number;
   lifetime: number;
-  emissionRate: number;
+  emissionRate: number; // kept for API compatibility; not used in this impl
   turbulence: number;
   gravityModifier: number;
   boxSize?: Vector3;
@@ -73,12 +76,16 @@ interface ParticlesProps {
   position?: Vector3;
 }
 
+interface ParticleState {
+  velocities: Vector3[];
+  lifetimes: Float32Array;
+  initialized: boolean;
+}
+
 const Particles = ({ visible = true, objectRef, config }: ParticlesProps) => {
   const shaderRef = useRef<ShaderMaterial>(ParticleShaderMaterial);
-  const timeRef = useRef(0);
   const meshRef = useRef<Points>(null);
-  const prevObjectPosition = useRef(new Vector3(0, 0, 0));
-  const emissionTimer = useRef(0);
+  const stateRef = useRef<ParticleState | null>(null);
 
   const getObjectPosition = useCallback(() => {
     if (objectRef?.current instanceof Mesh) {
@@ -86,24 +93,37 @@ const Particles = ({ visible = true, objectRef, config }: ParticlesProps) => {
       objectRef.current.getWorldPosition(pos);
       return pos;
     }
-
     return new Vector3(0, 0, 0);
   }, [objectRef]);
 
-  const { positions, velocities, ages, sizes } = useMemo(() => {
-    return initializeParticles(
-      getObjectPosition(),
-      config.maxParticles,
-      config.initialVelocity,
-      config.emissionRate,
-      config.size,
-      config.sizeVariance,
-    );
-  }, [getObjectPosition, config]);
+  // Allocate buffers + per-particle state. Particles start in the pool (age = -1)
+  // and get properly placed once `objectRef` is mounted, on the first useFrame.
+  const { positions, ages, sizes } = useMemo(() => {
+    const count = config.maxParticles;
+    const positionsBuf = new Float32Array(count * 3);
+    const agesBuf = new Float32Array(count).fill(-1); // pool — invisible until first frame
+    const sizesBuf = new Float32Array(count);
+
+    const velocities: Vector3[] = new Array(count);
+    const lifetimes = new Float32Array(count);
+
+    for (let i = 0; i < count; i++) {
+      velocities[i] = new Vector3();
+      // Per-particle lifetime variance prevents synchronization → no fart bursts
+      lifetimes[i] = config.lifetime * (0.85 + Math.random() * 0.3);
+      sizesBuf[i] = config.size + config.sizeVariance * (Math.random() - 0.5) * 2;
+    }
+
+    stateRef.current = { velocities, lifetimes, initialized: false };
+
+    return {
+      positions: new Float32BufferAttribute(positionsBuf, 3),
+      ages: agesBuf,
+      sizes: new Float32BufferAttribute(sizesBuf, 1),
+    };
+  }, [config]);
 
   useFrame((state, delta) => {
-    timeRef.current += delta;
-
     if (shaderRef.current) {
       shaderRef.current.uniforms.color.value.set(config.color);
       shaderRef.current.uniforms.pointSize.value = config.size;
@@ -112,41 +132,77 @@ const Particles = ({ visible = true, objectRef, config }: ParticlesProps) => {
       shaderRef.current.uniforms.zoomFactor.value = state.camera.zoom;
     }
 
-    if (!meshRef.current) return;
+    if (!meshRef.current || !stateRef.current) return;
+    const { velocities, lifetimes } = stateRef.current;
+
+    // Clamp delta so a backgrounded tab doesn't smash all particles through
+    // multiple lifecycles on resume (which used to re-synchronize them).
+    const dt = Math.min(delta, 0.05);
 
     const objectPosition = getObjectPosition();
-    const positionsArray = meshRef.current.geometry.attributes.position.array;
-    const agesArray = meshRef.current.geometry.attributes.age.array;
+    const positionsArray = meshRef.current.geometry.attributes.position
+      .array as Float32Array;
+    const agesArray = meshRef.current.geometry.attributes.age
+      .array as Float32Array;
 
-    emissionTimer.current += delta * config.emissionRate;
-    let emitCount = Math.floor(emissionTimer.current);
-    emissionTimer.current -= emitCount;
-
-    for (let i = 0; i < config.maxParticles; i++) {
-      if (emitCount > 0 && agesArray[i] < 0) {
-        resetParticle({
+    // First valid frame after mount: seed each particle with a random age
+    // across [0, 1] and position it as if it had already been alive for that
+    // long. Net effect: the smoke trail is fully formed instantly, with no
+    // visible pile of particles at the origin.
+    if (!stateRef.current.initialized) {
+      for (let i = 0; i < config.maxParticles; i++) {
+        spawnParticle({
           index: i,
           objectPosition,
-          positions: positionsArray as Float32Array,
+          positions: positionsArray,
           velocities,
-          ages: agesArray as Float32Array,
+          lifetimes,
+          ages: agesArray,
           config,
-        });
-        emitCount -= 1;
-      } else {
-        updateParticle({
-          index: i,
-          delta,
-          objectPosition,
-          positions: positionsArray as Float32Array,
-          velocities,
-          ages: agesArray as Float32Array,
-          config,
+          initialAge: Math.random(),
         });
       }
+      stateRef.current.initialized = true;
+      meshRef.current.geometry.attributes.position.needsUpdate = true;
+      meshRef.current.geometry.attributes.age.needsUpdate = true;
+      return;
     }
 
-    prevObjectPosition.current.copy(objectPosition);
+    // Per-particle update — no pool, no emission timer. Each particle is its
+    // own continuous cycle: age → die → respawn at rocket → age → die → ...
+    for (let i = 0; i < config.maxParticles; i++) {
+      const i3 = i * 3;
+
+      agesArray[i] += dt / lifetimes[i];
+
+      if (agesArray[i] >= 1.0) {
+        // Respawn at the rocket position. Random initial age in [0, 0.05]
+        // jitters the rebirth so particles that die on the same frame don't
+        // stay in lockstep.
+        spawnParticle({
+          index: i,
+          objectPosition,
+          positions: positionsArray,
+          velocities,
+          lifetimes,
+          ages: agesArray,
+          config,
+          initialAge: Math.random() * 0.05,
+        });
+        continue;
+      }
+
+      // Standard motion update
+      velocities[i].y -= config.gravityModifier * dt;
+      velocities[i].x += (Math.random() - 0.5) * config.turbulence * dt;
+      velocities[i].y += (Math.random() - 0.5) * config.turbulence * dt;
+      velocities[i].z += (Math.random() - 0.5) * config.turbulence * dt;
+
+      positionsArray[i3] += velocities[i].x * dt;
+      positionsArray[i3 + 1] += velocities[i].y * dt;
+      positionsArray[i3 + 2] += velocities[i].z * dt;
+    }
+
     meshRef.current.geometry.attributes.position.needsUpdate = true;
     meshRef.current.geometry.attributes.age.needsUpdate = true;
   });
@@ -167,137 +223,57 @@ const Particles = ({ visible = true, objectRef, config }: ParticlesProps) => {
   );
 };
 
-function initializeParticles(
-  objectPosition: Vector3,
-  count: number,
-  velocity: number,
-  emissionRate: number,
-  size: number,
-  sizeVariance: number,
-) {
-  const positions = [];
-  const velocities = [];
-  const ages = [];
-  const sizes = [];
-
-  for (let i = 0; i < count; i++) {
-    const position = objectPosition.clone();
-    positions.push(position.x, position.y, position.z);
-    velocities.push(
-      new Vector3(
-        (Math.random() - 0.5) * velocity,
-        (Math.random() - 0.5) * velocity,
-        (Math.random() - 0.5) * velocity,
-      ),
-    );
-
-    ages.push(-i / emissionRate);
-    sizes.push(size + sizeVariance * (Math.random() - 0.5) * 2);
-  }
-
-  return {
-    positions: new Float32BufferAttribute(positions.flat(), 3),
-    velocities,
-    ages: new Float32Array(ages),
-    sizes: new Float32BufferAttribute(sizes, 1),
-  };
-}
-
-interface UpdateParticleParams {
+interface SpawnParticleParams {
   index: number;
-  delta: number;
   objectPosition: Vector3;
   positions: Float32Array;
   velocities: Vector3[];
+  lifetimes: Float32Array;
   ages: Float32Array;
   config: ParticleConfig;
+  initialAge: number;
 }
 
-function updateParticle({
+function spawnParticle({
   index,
-  delta,
   objectPosition,
   positions,
   velocities,
+  lifetimes,
   ages,
   config,
-}: UpdateParticleParams) {
-  if (ages[index] < 0) {
-    ages[index] += delta / config.lifetime;
-    return;
-  }
+  initialAge,
+}: SpawnParticleParams) {
+  // Fresh random velocity
+  const v = velocities[index];
+  v.set(
+    (Math.random() - 0.5) * config.initialVelocity,
+    (Math.random() - 0.5) * config.initialVelocity,
+    (Math.random() - 0.5) * config.initialVelocity,
+  );
 
+  // Fresh randomized lifetime — keeps the system desynced over time
+  lifetimes[index] = config.lifetime * (0.85 + Math.random() * 0.3);
+
+  // Box jitter around the rocket position
+  const box = config.boxSize;
+  const baseX =
+    objectPosition.x + (box ? (Math.random() - 0.5) * box.x : 0);
+  const baseY =
+    objectPosition.y + (box ? (Math.random() - 0.5) * box.y : 0);
+  const baseZ =
+    objectPosition.z + (box ? (Math.random() - 0.5) * box.z : 0);
+
+  // If the particle is "pre-aged" (used during first-frame seeding), drift
+  // it along its velocity by however much time it would have already spent
+  // alive. That way the smoke trail is fully formed on the first frame.
+  const drift = initialAge * lifetimes[index];
   const i3 = index * 3;
-  ages[index] += delta / config.lifetime;
+  positions[i3] = baseX + v.x * drift;
+  positions[i3 + 1] = baseY + v.y * drift;
+  positions[i3 + 2] = baseZ + v.z * drift;
 
-  // Update velocity with gravity and turbulence
-  velocities[index].y -= config.gravityModifier * delta;
-  velocities[index].add(
-    new Vector3(
-      (Math.random() - 0.5) * config.turbulence,
-      (Math.random() - 0.5) * config.turbulence,
-      (Math.random() - 0.5) * config.turbulence,
-    ),
-  );
-
-  // Calculate new position
-  const newPosition = velocities[index].clone().multiplyScalar(delta);
-
-  positions[i3] += newPosition.x;
-  positions[i3 + 1] += newPosition.y;
-  positions[i3 + 2] += newPosition.z;
-
-  // Reset particle when its age reaches 1
-  if (ages[index] >= 1.0) {
-    resetParticle({
-      index,
-      objectPosition,
-      positions,
-      velocities,
-      ages,
-      config,
-    });
-  }
-}
-
-interface ResetParticleParams {
-  index: number;
-  objectPosition: Vector3;
-  positions: Float32Array;
-  velocities: Vector3[];
-  ages: Float32Array;
-  config: ParticleConfig;
-}
-
-function resetParticle({
-  index,
-  objectPosition,
-  positions,
-  velocities,
-  ages,
-  config,
-}: ResetParticleParams) {
-  const newPos = config.boxSize
-    ? new Vector3(
-        (Math.random() - 0.5) * config.boxSize.x,
-        (Math.random() - 0.5) * config.boxSize.y,
-        (Math.random() - 0.5) * config.boxSize.z,
-      )
-    : new Vector3(0, 0, 0);
-
-  newPos.add(objectPosition);
-
-  positions[index * 3] = newPos.x;
-  positions[index * 3 + 1] = newPos.y;
-  positions[index * 3 + 2] = newPos.z;
-
-  velocities[index] = new Vector3(
-    (Math.random() - 0.5) * config.initialVelocity,
-    (Math.random() - 0.5) * config.initialVelocity,
-    (Math.random() - 0.5) * config.initialVelocity,
-  );
-
-  ages[index] = 0;
+  ages[index] = initialAge;
 }
 
 export default Particles;
